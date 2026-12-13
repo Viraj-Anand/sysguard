@@ -270,7 +270,7 @@ def check_ssh_config(text: str, *, sources=None, include_errors=None) -> list[Fi
             # assignment of either spelling wins within a scope.
             key = _KBD_KEY
         if key == "match":
-            if not value or _is_invalid_match_all(value):
+            if _is_invalid_match(value):
                 # sshd rejects a bare/comment-only Match and `all` combined
                 # with other criteria (#66, #109): nothing under it was
                 # audited as written, so fail closed and attribute the
@@ -346,18 +346,31 @@ def check_reader_ssh(reader) -> tuple[list[Finding], bool]:
     return check_ssh_config(reader.ssh_config()), True
 
 
-def _is_invalid_match_all(value: str) -> bool:
-    # `all` is only valid alone, or as the whole value of one criterion
-    # (`Match User all`, #108). As a second pattern/criterion (`Match User
-    # alice all`, `Match all User bob`) sshd refuses the line (#66), which
-    # `sshd -t` confirms for both orders.
+def _is_invalid_match(value: str) -> bool:
+    # Walk criterion/argument pairs the way sshd's match_cfg_line does.
+    # `all` is only valid as the sole criterion (#66); as an argument
+    # (`Match User all`, `Match User alice Host all`) it is a plain pattern
+    # (#108). Every other criterion needs an argument, else sshd refuses
+    # the line with "Missing Match criteria" (`Match User`, #109).
     tokens = value.split()
-    if len(tokens) <= 1:
-        return False
-    if tokens[0].lower() == "all":
+    if not tokens:
         return True
-    criteria = [t for t in tokens if t.lower() == "all"]
-    return len(criteria) == 1 and len(tokens) > 2
+    i = 0
+    while i < len(tokens):
+        attrib = tokens[i].lower()
+        if attrib == "all":
+            return len(tokens) > 1
+        if attrib == "invalid-user":  # takes no argument
+            i += 1
+        elif "=" in attrib:  # `User=alice` form
+            if attrib.endswith("="):
+                return True
+            i += 1
+        elif i + 1 >= len(tokens):
+            return True
+        else:
+            i += 2
+    return False
 
 
 def _malformed_value(keyword: str, reason: str, scope: str,
