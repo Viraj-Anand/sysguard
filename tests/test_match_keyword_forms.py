@@ -33,6 +33,13 @@ def test_match_equals_all_alone_warns_in_match_all_scope():
         ("ssh.root_login", "Match all")]
 
 
+def test_match_localport_is_a_scoped_criterion():
+    # Accepted by OpenSSH 10.2 `sshd -t` (issue #134).
+    findings = check_ssh_config("Match LocalPort 2222\n PermitRootLogin yes\n")
+    assert [(f.check, f.severity, f.detail.get("scope")) for f in findings] == [
+        ("ssh.root_login", "warning", "Match LocalPort 2222")]
+
+
 @pytest.mark.parametrize("line", ["Match=\n", "Match= \n"])
 def test_match_equals_empty_value_fails_closed(line):
     findings = check_ssh_config(line + " PermitRootLogin yes\n")

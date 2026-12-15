@@ -212,12 +212,9 @@ _ACCEPTED_SSH_KEYWORDS = _KNOWN_SSH_KEYWORDS | {
 # the argument-less `invalid-user` and the standalone `all`). Anything else
 # is rejected with "Unsupported Match attribute" (#125).
 _MATCH_CRITERIA = {
-    "user", "host", "address", "localaddress", "rdomain",
+    "user", "host", "address", "localaddress", "localport", "rdomain",
     "invalid-user", "all",
 }
-# `localport` is a client-side (ssh_config) criterion only; sshd_config
-# rejects it, so it is deliberately absent above. Re-add only with a
-# reference-verified reason.
 
 
 # Older readers used NUL-prefixed marker lines to carry provenance inside the

@@ -51,7 +51,6 @@ def test_subsystem_with_its_command_is_not_flagged():
 
 @pytest.mark.parametrize("condition", [
     "BogusCrit alice",
-    "LocalPort 22",
     "SessionType shell",
     "CanonicalizeHostname yes",
 ])
