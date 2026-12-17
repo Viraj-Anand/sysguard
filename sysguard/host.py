@@ -101,6 +101,10 @@ class HostReader:
                 return "", "symlink"
             if exc.errno == errno.ENOENT:
                 return "", "missing"
+            # Windows refuses to open a directory read-only (EACCES), so
+            # classify directories here rather than relying on fstat.
+            if os.path.isdir(path) and not os.path.islink(path):
+                return "", "directory"
             return "", "unreadable"
         try:
             info = os.fstat(fd)

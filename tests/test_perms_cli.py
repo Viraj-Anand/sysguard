@@ -9,6 +9,7 @@ import pytest
 
 from sysguard.cli import DEFAULT_PERM_PATHS, _ALL_CHECKS, _DEFAULT_CHECKS, run
 from sysguard.host import HostReader
+import sys
 
 
 class Reader:
@@ -90,6 +91,7 @@ def test_reader_without_lstat_reports_unknown(capsys):
     assert finding["detail"]["reason"] == "unavailable"
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="needs symlink privilege or POSIX modes")
 def test_host_reader_lstat_never_follows_symlinks(tmp_path):
     target = tmp_path / "target"
     target.mkdir()

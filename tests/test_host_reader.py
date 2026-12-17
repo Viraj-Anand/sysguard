@@ -1,4 +1,6 @@
 from sysguard.host import MAX_FILE_BYTES, HostReader
+import sys
+import pytest
 
 
 def test_normal_file_is_read_unchanged(tmp_path):
@@ -7,6 +9,7 @@ def test_normal_file_is_read_unchanged(tmp_path):
     assert HostReader()._read(target) == "PermitRootLogin yes\n"
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="needs symlink privilege or POSIX modes")
 def test_symlink_is_rejected(tmp_path):
     target = tmp_path / "secret"
     target.write_text("secret", encoding="utf-8")

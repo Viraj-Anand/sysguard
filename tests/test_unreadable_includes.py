@@ -2,12 +2,15 @@
 
 from sysguard.checks import check_reader_ssh, check_ssh_config
 from sysguard.host import MAX_FILE_BYTES, HostReader
+import sys
+import pytest
 
 
 def _findings_for(main):
     return check_reader_ssh(HostReader(ssh_path=main))[0]
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="needs symlink privilege or POSIX modes")
 def test_symlinked_dropin_is_reported_unknown(tmp_path):
     dropins = tmp_path / "sshd_config.d"
     dropins.mkdir()

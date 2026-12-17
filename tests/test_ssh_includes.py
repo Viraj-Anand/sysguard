@@ -1,5 +1,7 @@
 from sysguard.checks import check_reader_ssh, check_ssh_config, source_marker
 from sysguard.host import HostReader
+import sys
+import pytest
 
 
 def test_include_dropins_are_read_in_glob_order_and_first_value_wins(tmp_path):
@@ -29,6 +31,7 @@ def test_relative_include_resolves_next_to_main_config(tmp_path):
     ]
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="needs symlink privilege or POSIX modes")
 def test_symlink_failure_does_not_hide_readable_dropins(tmp_path):
     dropins = tmp_path / "sshd_config.d"
     dropins.mkdir()
@@ -68,8 +71,8 @@ def test_two_include_patterns_on_one_line_both_expand(tmp_path):
     ]
     findings = check_reader_ssh(reader)[0]
     assert [(f.check, f.detail["source"]) for f in findings] == [
-        ("ssh.root_login", f"{first}/1.conf"),
-        ("ssh.password_auth", f"{second}/2.conf"),
+        ("ssh.root_login", str(first / "1.conf")),
+        ("ssh.password_auth", str(second / "2.conf")),
     ]
 
 
