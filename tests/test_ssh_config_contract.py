@@ -14,6 +14,8 @@ from sysguard.checks import (
     source_marker,
 )
 from sysguard.host import HostReader
+import sys
+import pytest
 
 
 def _sources(findings):
@@ -171,6 +173,7 @@ def test_marker_inside_a_dropin_cannot_override_the_real_segment_path(tmp_path):
     assert _sources(findings) == {"ssh.root_login": str(evil)}
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="needs symlink privilege or POSIX modes")
 def test_unreadable_dropin_is_still_reported_unknown_with_its_including_file(tmp_path):
     dropins = tmp_path / "sshd_config.d"
     dropins.mkdir()

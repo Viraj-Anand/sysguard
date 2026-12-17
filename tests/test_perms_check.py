@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from sysguard.checks import check_world_writable
+import sys
 
 
 def fake_stat(mode, uid=1000, gid=2000):
@@ -303,6 +304,7 @@ def test_regular_file_is_skipped(tmp_path):
     assert findings == []
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="needs symlink privilege or POSIX modes")
 def test_only_configured_paths_are_stat_ed_no_walk(tmp_path):
     nested = tmp_path / "nested"
     nested.mkdir()

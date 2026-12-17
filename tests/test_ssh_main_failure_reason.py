@@ -4,6 +4,8 @@ import json
 
 from sysguard.cli import run
 from sysguard.host import MAX_FILE_BYTES, HostReader
+import sys
+import pytest
 
 
 def _ssh_findings(capsys, reader):
@@ -11,6 +13,7 @@ def _ssh_findings(capsys, reader):
     return json.loads(capsys.readouterr().out)["findings"]
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="needs symlink privilege or POSIX modes")
 def test_symlinked_parent_directory_is_reported_with_reason(tmp_path, capsys):
     real = tmp_path / "real"
     real.mkdir()
@@ -50,6 +53,7 @@ def test_oversized_main_config_reports_oversized(tmp_path, capsys):
     assert findings[0]["detail"]["reason"] == "oversized"
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="needs symlink privilege or POSIX modes")
 def test_symlinked_final_config_reports_symlink(tmp_path, capsys):
     target = tmp_path / "elsewhere.conf"
     target.write_text("PermitRootLogin yes\n")

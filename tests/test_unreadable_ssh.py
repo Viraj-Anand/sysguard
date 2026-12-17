@@ -5,6 +5,8 @@ from pathlib import Path
 
 from sysguard.cli import run
 from sysguard.host import HostReader
+import sys
+import pytest
 
 
 class _BaseReader:
@@ -48,6 +50,7 @@ def test_missing_config_file_yields_unknown(tmp_path, capsys):
     assert findings[0]["detail"]["path"] == str(tmp_path / "missing")
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="needs symlink privilege or POSIX modes")
 def test_symlinked_config_file_yields_unknown(tmp_path, capsys):
     target = tmp_path / "real.conf"
     target.write_text("PermitRootLogin no\n", encoding="utf-8")

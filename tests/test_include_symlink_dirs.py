@@ -2,8 +2,11 @@
 
 from sysguard.checks import check_reader_ssh, check_ssh_config
 from sysguard.host import HostReader
+import sys
+import pytest
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="needs symlink privilege or POSIX modes")
 def test_symlinked_include_directory_cannot_mask_main_directive(tmp_path):
     real = tmp_path / "elsewhere"
     real.mkdir()
@@ -37,6 +40,7 @@ def test_nested_real_directories_are_still_read(tmp_path):
     assert findings[0].detail["source"] == str(dropin)
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="needs symlink privilege or POSIX modes")
 def test_symlinked_main_config_parent_is_rejected(tmp_path):
     real = tmp_path / "real"
     real.mkdir()
