@@ -213,6 +213,11 @@ def check_ssh_config(text: str, *, sources=None, include_errors=None) -> list[Fi
         if not stripped or stripped.startswith("#"):
             continue
         parts = stripped.split(None, 1)
+        if len(parts) == 1 and "=" in parts[0]:
+            # sshd accepts `keyword=value` with no whitespace; `Key=` stays bare.
+            head, _, tail = parts[0].partition("=")
+            tail = tail.split("#", 1)[0].strip()
+            parts = [head, tail] if tail else [head]
         if len(parts) != 2:
             # sshd refuses a keyword with no argument, whatever the keyword:
             # skipping the line would report a broken config as an all-clear.
