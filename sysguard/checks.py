@@ -1,6 +1,7 @@
 """Pure, side-effect-free health and security checks."""
 
 import math
+import re
 import stat
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
@@ -212,22 +213,18 @@ def check_ssh_config(text: str, *, sources=None, include_errors=None) -> list[Fi
         stripped = line.strip()
         if not stripped or stripped.startswith("#"):
             continue
-        parts = stripped.split(None, 1)
-        if len(parts) == 1 and "=" in parts[0]:
-            # sshd accepts `keyword=value` with no whitespace; `Key=` stays bare.
-            head, _, tail = parts[0].partition("=")
-            tail = tail.split("#", 1)[0].strip()
-            parts = [head, tail] if tail else [head]
-        if len(parts) != 2:
+        # sshd accepts `Key value`, `Key=value`, `Key = value`, `Key= value`
+        # and `Key =value`: one optional-whitespace-wrapped `=` or whitespace.
+        parts = re.split(r"\s*=\s*|\s+", stripped, maxsplit=1)
+        if len(parts) == 2:
+            parts[1] = parts[1].split("#", 1)[0].strip()
+        if len(parts) != 2 or not parts[1]:
             # sshd refuses a keyword with no argument, whatever the keyword:
             # skipping the line would report a broken config as an all-clear.
             # Fail closed and keep linting the rest of the file (#37, #63).
             no_argument.append(_no_argument(parts[0], scope, source))
             continue
-        key, value = parts[0], parts[1].split("#", 1)[0].strip()
-        if "=" in key:
-            key, _, value = key.partition("=")
-            value = value.split("#", 1)[0].strip()
+        key, value = parts
         key = key.lower()
         if key in _KBD_ALIASES:
             # sshd treats the deprecated name as the same keyword: the first
