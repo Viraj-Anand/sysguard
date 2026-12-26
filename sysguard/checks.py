@@ -235,7 +235,7 @@ def check_ssh_config(text: str, *, sources=None, include_errors=None) -> list[Fi
         if len(parts) == 2:
             parts[1] = parts[1].split("#", 1)[0].strip()
             v = parts[1]
-            if len(v) >= 2 and v[0] == v[-1] == '"':
+            if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
                 parts[1] = v[1:-1].strip()
         if len(parts) != 2 or not parts[1]:
             # sshd refuses a keyword with no argument, whatever the keyword:
