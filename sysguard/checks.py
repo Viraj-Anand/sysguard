@@ -17,9 +17,16 @@ class Finding:
     detail: dict = field(default_factory=dict)
 
 
+def _isfinite(v) -> bool:
+    try:
+        return math.isfinite(v)
+    except OverflowError:  # int too large for float
+        return False
+
+
 def _valid_thresholds(*values) -> bool:
     return all(not isinstance(v, bool) and isinstance(v, (int, float))
-               and math.isfinite(v) for v in values)
+               and _isfinite(v) for v in values)
 
 
 def _finite_real(*values) -> bool:
@@ -58,7 +65,7 @@ def evaluate_load(loadavg: dict, cpu_count: int, warn_factor: float = 2.0,
     for key in ("one", "five", "fifteen"):
         value = loadavg.get(key)
         if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float))
-                                  or not math.isfinite(value) or value < 0):
+                                  or not _isfinite(value) or value < 0):
             return Finding("load", "unknown", f"invalid load average: {key}={value}")
     ratio = one / cpu_count
     if ratio >= critical_factor:
@@ -368,13 +375,13 @@ def evaluate_disk(used_percent: float | None, warn_at: float = 85.0, critical_at
             detail["path"] = path
         return Finding("disk", "unknown", "disk usage could not be computed", detail)
     if (isinstance(used_percent, bool) or not isinstance(used_percent, (int, float))
-            or not math.isfinite(used_percent)
+            or not _isfinite(used_percent)
             or used_percent < 0):
         return Finding("disk", "unknown",
                        f"invalid disk usage percentage: {used_percent}")
     for threshold in (warn_at, critical_at):
         if (isinstance(threshold, bool) or not isinstance(threshold, (int, float))
-                or not math.isfinite(threshold)):
+                or not _isfinite(threshold)):
             return Finding("disk", "unknown", "invalid disk thresholds")
     if used_percent >= critical_at:
         severity = "critical"
