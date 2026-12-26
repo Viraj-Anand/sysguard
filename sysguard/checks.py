@@ -354,6 +354,10 @@ def evaluate_disk(used_percent: float | None, warn_at: float = 85.0, critical_at
             or used_percent < 0):
         return Finding("disk", "unknown",
                        f"invalid disk usage percentage: {used_percent}")
+    for threshold in (warn_at, critical_at):
+        if (isinstance(threshold, bool) or not isinstance(threshold, (int, float))
+                or not math.isfinite(threshold)):
+            return Finding("disk", "unknown", "invalid disk thresholds")
     if used_percent >= critical_at:
         severity = "critical"
     elif used_percent >= warn_at:
