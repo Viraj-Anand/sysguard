@@ -46,3 +46,9 @@ def test_cli_json_round_trip_with_bad_disk_reader_is_strict_json(capsys):
     assert report["summary"]["worst"] == "unknown"
     assert report["findings"][0]["severity"] == "unknown"
     assert code == 0
+
+
+def test_evaluate_disk_rejects_bool_percentage():
+    finding = evaluate_disk(True, path="/")
+    assert finding.severity == "unknown"
+    assert finding.detail == {}

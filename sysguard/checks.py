@@ -367,7 +367,8 @@ def evaluate_disk(used_percent: float | None, warn_at: float = 85.0, critical_at
         if path is not None:
             detail["path"] = path
         return Finding("disk", "unknown", "disk usage could not be computed", detail)
-    if (not isinstance(used_percent, (int, float)) or not math.isfinite(used_percent)
+    if (isinstance(used_percent, bool) or not isinstance(used_percent, (int, float))
+            or not math.isfinite(used_percent)
             or used_percent < 0):
         return Finding("disk", "unknown",
                        f"invalid disk usage percentage: {used_percent}")
