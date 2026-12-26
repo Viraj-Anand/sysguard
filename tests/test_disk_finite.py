@@ -52,3 +52,14 @@ def test_evaluate_disk_rejects_bool_percentage():
     finding = evaluate_disk(True, path="/")
     assert finding.severity == "unknown"
     assert finding.detail == {}
+
+
+def test_huge_int_is_unknown_not_overflow():
+    from sysguard.checks import evaluate_disk, evaluate_load, evaluate_memory
+    big = 10**400
+    assert evaluate_disk(big).severity == "unknown"
+    assert evaluate_disk(5, warn_at=big).severity == "unknown"
+    assert evaluate_load({"one": big}, 2).severity == "unknown"
+    assert evaluate_load({"one": 1}, big).severity == "unknown"
+    assert evaluate_memory({"MemTotal": big, "MemAvailable": 1}).severity == "unknown"
+    assert evaluate_memory({"MemTotal": 1, "MemAvailable": 1}, warn_below=big).severity == "unknown"
