@@ -113,7 +113,7 @@ def run(argv=None, reader=None) -> int:
         selected = (*selected, "systemd")
     if args.with_perms and "perms" not in selected:
         selected = (*selected, "perms")
-    perm_paths = tuple(name.strip() for name in args.perms_paths.split(",") if name.strip())
+    perm_paths = tuple(dict.fromkeys(name.strip() for name in args.perms_paths.split(",") if name.strip()))
     if "perms" in selected and not perm_paths:
         parser.error(f"no paths selected in --perms-paths: {args.perms_paths!r}")
     for warn_name, critical_name, check in _THRESHOLD_PAIRS:
