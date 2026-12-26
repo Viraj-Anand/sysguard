@@ -17,8 +17,15 @@ class Finding:
     detail: dict = field(default_factory=dict)
 
 
+def _valid_thresholds(*values) -> bool:
+    return all(not isinstance(v, bool) and isinstance(v, (int, float))
+               and math.isfinite(v) for v in values)
+
+
 def evaluate_memory(meminfo: dict[str, int], warn_below: float = 20.0,
                     critical_below: float = 10.0) -> Finding:
+    if not _valid_thresholds(warn_below, critical_below):
+        return Finding("memory", "unknown", "invalid memory thresholds")
     total = meminfo.get("MemTotal")
     available = meminfo.get("MemAvailable")
     if (not total or available is None or not math.isfinite(total)
@@ -38,6 +45,8 @@ def evaluate_memory(meminfo: dict[str, int], warn_below: float = 20.0,
 
 def evaluate_load(loadavg: dict, cpu_count: int, warn_factor: float = 2.0,
                   critical_factor: float = 4.0, cpu_source: str = "host") -> Finding:
+    if not _valid_thresholds(warn_factor, critical_factor):
+        return Finding("load", "unknown", "invalid load thresholds")
     one = loadavg.get("one")
     if one is None or not cpu_count or cpu_count <= 0 or not math.isfinite(cpu_count):
         return Finding("load", "unknown", "load average or CPU count unavailable")
