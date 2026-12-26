@@ -103,7 +103,7 @@ def run(argv=None, reader=None) -> int:
     args = parser.parse_args(argv)
     selected = _DEFAULT_CHECKS
     if args.only is not None:
-        selected = tuple(name.strip() for name in args.only.split(",") if name.strip())
+        selected = tuple(dict.fromkeys(name.strip() for name in args.only.split(",") if name.strip()))
         if not selected:
             parser.error(f"no checks selected in --only: {args.only!r}")
         unknown = [name for name in selected if name not in _ALL_CHECKS]
