@@ -1,6 +1,22 @@
 """Parsers for read-only Linux proc files."""
 
 import math
+import re
+
+_UINT = re.compile(r"[0-9]+")
+
+
+def _uint(token: str) -> int:
+    """Parse a plain ASCII-digit non-negative integer (no sign, underscores)."""
+    if not _UINT.fullmatch(token):
+        raise ValueError(token)
+    return int(token)
+
+
+def _ascii_float(token: str) -> float:
+    if not token.isascii() or "_" in token:
+        raise ValueError(token)
+    return float(token)
 
 
 def parse_meminfo(text: str) -> dict[str, int]:
@@ -14,7 +30,7 @@ def parse_meminfo(text: str) -> dict[str, int]:
         if not parts:
             continue
         try:
-            number = int(parts[0])
+            number = _uint(parts[0])
         except ValueError:
             continue
         if number < 0:
@@ -29,13 +45,13 @@ def parse_loadavg(text: str) -> dict[str, float | int]:
     if len(parts) < 5:
         return {}
     try:
-        runnable, total = (int(p) for p in parts[3].split("/"))
-        windows = [float(p) for p in parts[:3]]
+        runnable, total = (_uint(p) for p in parts[3].split("/"))
+        windows = [_ascii_float(p) for p in parts[:3]]
         if any(not math.isfinite(w) or w < 0 for w in windows):
             return {}
         return {
             "one": windows[0], "five": windows[1], "fifteen": windows[2],
-            "runnable": runnable, "total": total, "last_pid": int(parts[4]),
+            "runnable": runnable, "total": total, "last_pid": _uint(parts[4]),
         }
     except (ValueError, TypeError):
         return {}
