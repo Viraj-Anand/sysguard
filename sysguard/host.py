@@ -4,6 +4,7 @@ import errno
 import glob
 import math
 import os
+import re
 import shutil
 import stat
 import subprocess
@@ -210,7 +211,8 @@ class HostReader:
             # config; cutting there also keeps reader markers unforgeable.
             line = line.split("\x00", 1)[0]
             stripped = line.strip()
-            parts = stripped.split(None, 1)
+            # sshd accepts `Include path`, `Include=path` and `Include = path`.
+            parts = re.split(r"\s*=\s*|\s+", stripped, maxsplit=1)
             if not stripped.startswith("#") and parts and parts[0].lower() == "include":
                 # Lines after the Include belong to this file again, so the
                 # segment is closed here and reopened below.
