@@ -337,6 +337,8 @@ class HostReader:
         if quota_text == "max":
             return None
         try:
+            if not (re.fullmatch(r"[0-9]+", quota_text) and re.fullmatch(r"[0-9]+", period_text)):
+                return None
             quota, period = int(quota_text), int(period_text)
         except ValueError:
             return None
