@@ -218,6 +218,9 @@ class HostReader:
                 # segment is closed here and reopened below.
                 flush()
                 patterns = parts[1].split("#", 1)[0].split() if len(parts) == 2 else []
+                # sshd accepts double-quoted patterns; unquote so they glob.
+                patterns = [x[1:-1] if len(x) > 2 and x[0] == x[-1] == '"' else x
+                            for x in patterns]
                 if not patterns:
                     # A bare or comment-only Include names nothing to read, so
                     # sshd rejects the file; report it instead of an all-clear.
