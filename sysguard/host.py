@@ -218,8 +218,8 @@ class HostReader:
                 # segment is closed here and reopened below.
                 flush()
                 # A "quoted pattern" may hold spaces; backslashes stay literal.
-                patterns = re.findall(r'"[^"]*"|[^\s"]+', parts[1].split("#", 1)[0]) if len(parts) == 2 else []
-                patterns = [x[1:-1] if len(x) > 2 and x[0] == x[-1] == '"' else x for x in patterns]
+                patterns = re.findall(r'"[^"]*"|\'[^\']*\'|[^\s"\']+', parts[1].split("#", 1)[0]) if len(parts) == 2 else []
+                patterns = [x[1:-1] if len(x) > 2 and x[0] == x[-1] and x[0] in "\"'" else x for x in patterns]
                 if not patterns:
                     # A bare or comment-only Include names nothing to read, so
                     # sshd rejects the file; report it instead of an all-clear.
