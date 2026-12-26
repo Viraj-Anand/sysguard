@@ -22,14 +22,19 @@ def _valid_thresholds(*values) -> bool:
                and math.isfinite(v) for v in values)
 
 
+def _finite_real(*values) -> bool:
+    """True when every value is a finite int/float (bool and str rejected)."""
+    return _valid_thresholds(*values)
+
+
 def evaluate_memory(meminfo: dict[str, int], warn_below: float = 20.0,
                     critical_below: float = 10.0) -> Finding:
     if not _valid_thresholds(warn_below, critical_below):
         return Finding("memory", "unknown", "invalid memory thresholds")
     total = meminfo.get("MemTotal")
     available = meminfo.get("MemAvailable")
-    if (not total or available is None or not math.isfinite(total)
-            or not math.isfinite(available) or total < 0 or available < 0
+    if (not _finite_real(total, available) or not total
+            or total < 0 or available < 0
             or available > total):
         return Finding("memory", "unknown", "MemTotal/MemAvailable missing or invalid")
     percent = 100.0 * available / total
@@ -48,7 +53,7 @@ def evaluate_load(loadavg: dict, cpu_count: int, warn_factor: float = 2.0,
     if not _valid_thresholds(warn_factor, critical_factor):
         return Finding("load", "unknown", "invalid load thresholds")
     one = loadavg.get("one")
-    if one is None or not cpu_count or cpu_count <= 0 or not math.isfinite(cpu_count):
+    if one is None or not _finite_real(cpu_count) or cpu_count <= 0:
         return Finding("load", "unknown", "load average or CPU count unavailable")
     for key in ("one", "five", "fifteen"):
         value = loadavg.get(key)
