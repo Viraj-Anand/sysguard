@@ -234,6 +234,9 @@ def check_ssh_config(text: str, *, sources=None, include_errors=None) -> list[Fi
         parts = re.split(r"\s*=\s*|\s+", stripped, maxsplit=1)
         if len(parts) == 2:
             parts[1] = parts[1].split("#", 1)[0].strip()
+            v = parts[1]
+            if len(v) >= 2 and v[0] == v[-1] == '"':
+                parts[1] = v[1:-1].strip()
         if len(parts) != 2 or not parts[1]:
             # sshd refuses a keyword with no argument, whatever the keyword:
             # skipping the line would report a broken config as an all-clear.
